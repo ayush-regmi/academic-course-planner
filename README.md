@@ -6,11 +6,13 @@ It turns course requirements into interactive dependency graphs and checks them 
 
 Built with a team for CMSC 447 (Software Engineering) at the University of Maryland, Baltimore County, using Johns Hopkins University (JHU) course data. This is my portfolio fork of the [original team repository](https://github.com/umbc-cmsc447-team7/course-planner-ui).
 
+**[Try the live demo](https://academic-course-planner.vercel.app/demo)** (no account needed)
+
 ![Prerequisite graph for Intro Algorithms, with nested AND and OR requirements](docs/screenshots/prerequisite-graph.png)
 
 ## Try the demo
 
-Choose **Try demo** on the login page, or open `/demo`. No account is needed, and the demo works without the backend.
+Open the [live demo](https://academic-course-planner.vercel.app/demo), or choose **Try demo** on the [login page](https://academic-course-planner.vercel.app). No account is needed, and the demo works without the backend.
 
 - **Rachel** (student) can't take Intro Algorithms yet. Open its graph to see why, then add it to a plan and watch the generator replace it with a prerequisite.
 - **Joey** (transfer student) can take it, using a mix of completed, in-progress and transfer credit.
