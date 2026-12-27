@@ -75,6 +75,12 @@ export async function getCourse(course_identifier) {
 // prerequisite status panel share one request.
 const graphRequests = new Map();
 
+// Demo and real data must not mix, so sign-in and sign-out drop the caches.
+export function clearCourseCache() {
+  catalogRequest = undefined;
+  graphRequests.clear();
+}
+
 export function getPrereqGraph(course_id) {
   const key = String(course_id);
   if (!graphRequests.has(key)) {

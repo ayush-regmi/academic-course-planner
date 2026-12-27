@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
+import "../demo/Demo.css";
 import "./Pages.css";
 
 // Team B answers 400 for a badly formed email and 401 for a wrong email or
@@ -17,7 +18,7 @@ function loginErrorMessage(err) {
 }
 
 export default function Login() {
-  const { session, login } = useAuth();
+  const { session, login, startDemo } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -51,9 +52,23 @@ export default function Login() {
           </span>
           <div>
             <strong>Course Planner</strong>
-            <span>Sign in to continue</span>
+            <span>Plan your degree, one term at a time</span>
           </div>
         </div>
+
+        <p className="login-about">
+          Browse courses, see what each one requires as an interactive graph,
+          and build a semester plan checked against your academic record.
+        </p>
+
+        <button type="button" className="courses-button" onClick={() => startDemo()}>
+          Try demo
+        </button>
+        <p className="login-demo-note">
+          No account needed. Explore as a student, counselor or admin with sample data.
+        </p>
+
+        <p className="login-divider">Have an account? Sign in.</p>
 
         <label htmlFor="login-email">Email</label>
         <input

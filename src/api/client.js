@@ -1,6 +1,14 @@
+import { isDemoSession } from "../auth/session";
+
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 async function request(method, path, { params = {}, body } = {}) {
+  // Demo mode never touches the network. Its data loads only when needed.
+  if (isDemoSession()) {
+    const { handleDemoRequest } = await import("../demo/demoApi");
+    return handleDemoRequest(method, path, { params, body });
+  }
+
   const query = new URLSearchParams(
     Object.entries(params).filter(([, value]) => value != null && value !== "")
   ).toString();

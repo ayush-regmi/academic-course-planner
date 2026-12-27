@@ -416,3 +416,52 @@ a.dashboard-card:hover {
     height: 58px;
   }
 }
+
+/* Small screens: the sidebar becomes a bar across the top. */
+
+@media (max-width: 760px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: static;
+    flex: none;
+    width: 100%;
+    height: auto;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-brand {
+    margin: 0 0 12px;
+  }
+
+  .sidebar-section-label {
+    display: none;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sidebar nav a {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .main-content {
+    width: 100%;
+    padding: 20px 16px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-hero-art {
+    display: none;
+  }
+}

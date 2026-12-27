@@ -23,6 +23,10 @@ function startOf(term) {
 
 let termsRequest;
 
+export function clearTermCache() {
+  termsRequest = undefined;
+}
+
 // GET /terms -> [{ term_id, term_name, start_date, end_date }], oldest first
 export function getTerms() {
   if (!termsRequest) {

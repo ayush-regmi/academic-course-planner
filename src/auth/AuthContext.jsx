@@ -1,8 +1,16 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { login as loginRequest } from "../api/authAPI";
+import { clearCourseCache } from "../api/courseAPI";
+import { clearTermCache } from "../api/termAPI";
+import { DEFAULT_DEMO_USER, findDemoUser } from "../demo/users";
 import { clearSession, loadSession, saveSession } from "./session";
 
 const AuthContext = createContext(null);
+
+function clearCaches() {
+  clearCourseCache();
+  clearTermCache();
+}
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(loadSession);
@@ -12,13 +20,24 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const next = await loginRequest(email, password);
+    clearCaches();
     saveSession(next);
     setSession(next);
     setSignedOut(false);
     return next;
   }, []);
 
+  // Signs in as a fictional user whose data is stored in the app.
+  const startDemo = useCallback((userId = DEFAULT_DEMO_USER) => {
+    const next = { ...findDemoUser(userId), demo: true };
+    clearCaches();
+    saveSession(next);
+    setSession(next);
+    setSignedOut(false);
+  }, []);
+
   const logout = useCallback(() => {
+    clearCaches();
     clearSession();
     setSession(null);
     setSignedOut(true);
@@ -30,11 +49,13 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       role: session?.user?.role ?? null,
       studentProfile: session?.student_profile ?? null,
+      isDemo: session?.demo === true,
       signedOut,
       login,
+      startDemo,
       logout,
     }),
-    [session, signedOut, login, logout]
+    [session, signedOut, login, startDemo, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

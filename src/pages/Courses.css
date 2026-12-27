@@ -156,6 +156,8 @@
   }
   
   .courses-table-wrap {
+    /* Contains the hidden (absolute) labels, which would widen the page. */
+    position: relative;
     overflow-x: auto;
   }
   

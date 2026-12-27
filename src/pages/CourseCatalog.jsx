@@ -60,7 +60,7 @@ export default function CourseCatalog() {
           <h1>Course catalog</h1>
           <p>Explore courses and understand the requirements ahead.</p>
         </div>
-        <span className="courses-tag">UMBC course catalog</span>
+        <span className="courses-tag">JHU course catalog</span>
       </header>
 
       <form className="courses-search" onSubmit={searchCourses}>

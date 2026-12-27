@@ -1,4 +1,5 @@
-// Who is signed in: { user, student_profile }.
+// Who is signed in: { user, student_profile, demo }. `demo` is true for the
+// demo users, whose requests are answered locally.
 // Kept in sessionStorage so a page reload doesn't sign the user out; it ends
 // when the browser tab closes.
 const KEY = "course-planner.session";
@@ -11,8 +12,12 @@ export function loadSession() {
   }
 }
 
-export function saveSession({ user, student_profile }) {
-  sessionStorage.setItem(KEY, JSON.stringify({ user, student_profile }));
+export function saveSession({ user, student_profile, demo = false }) {
+  sessionStorage.setItem(KEY, JSON.stringify({ user, student_profile, demo }));
+}
+
+export function isDemoSession() {
+  return loadSession()?.demo === true;
 }
 
 export function clearSession() {

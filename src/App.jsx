@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 
 import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth, RequireRole } from "./auth/guards";
+import DemoBanner from "./demo/DemoBanner";
+import DemoEntry from "./demo/DemoEntry";
 import Sidebar from "./components/Sidebar";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -21,6 +23,7 @@ function AppLayout() {
     <div className="app-layout">
       <Sidebar />
       <main className="main-content">
+        <DemoBanner />
         <Outlet />
       </main>
     </div>
@@ -39,6 +42,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/demo" element={<DemoEntry />} />
 
           <Route
             element={

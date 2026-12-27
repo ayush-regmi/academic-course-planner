@@ -74,6 +74,10 @@
     font-size: 13px;
 }
 
+.planner-search input {
+    flex-shrink: 0;
+}
+
 /* Sidebar user card */
 
 .sidebar-user {

@@ -1,75 +1,104 @@
-# Course Prerequisite Planner — Team 7
+# Academic Course Planner
 
-A web application for browsing Johns Hopkins University (JHU) courses, viewing prerequisites, and planning academic schedules.
+A web application that helps students explore courses, understand prerequisite relationships, and build semester plans.
 
-**Live site:** https://course-planner-tau.vercel.app
+It turns course requirements into interactive dependency graphs and checks them against a student's academic record, so a student can see which courses they can take next and exactly what is missing for the rest.
 
-Built with **React, JavaScript, and Vite**. Course data, prerequisite graphs, student records and login come from Team B’s deployed API ([course-prereq-team3](https://course-prereq-team3.fastapicloud.dev/docs)). This app does not run its own backend.
+Built with a team for CMSC 447 (Software Engineering) at the University of Maryland, Baltimore County, using Johns Hopkins University (JHU) course data. This is my portfolio fork of the [original team repository](https://github.com/umbc-cmsc447-team7/course-planner-ui).
 
-## Prerequisites
+![Prerequisite graph for Intro Algorithms, with nested AND and OR requirements](docs/screenshots/prerequisite-graph.png)
 
-- [Node.js](https://nodejs.org/) (v20.19+ or v22.12+)
-- Git
-- VS Code (recommended)
+## Try the demo
 
-## Installation & Setup
+Choose **Try demo** on the login page, or open `/demo`. No account is needed, and the demo works without the backend.
 
-**1. Clone the repository**
+- **Rachel** (student) can't take Intro Algorithms yet. Open its graph to see why, then add it to a plan and watch the generator replace it with a prerequisite.
+- **Joey** (transfer student) can take it, using a mix of completed, in-progress and transfer credit.
+- **Ross** (counselor) and **Monica** (admin) see the student directory and account pages for their roles.
 
-```bash
-git clone https://github.com/umbc-cmsc447-team7/course-planner-ui.git
-cd course-planner-ui
+All five users and their records are fictional.
+
+## Features
+
+- **Interactive prerequisite graph:** the full chain of requirements for a course, with nested AND/OR groups, minimum grades and links to each course.
+- **Eligibility check:** compares a course's requirements with the student's history and explains each unmet one.
+- **Semester planner:** builds a one-term plan with live prerequisite warnings. The plan generator replaces courses the student can't take yet.
+- **Course catalog:** search by code or title, with paging and course details.
+- **Academic record:** course history, grades, GPA, and transfer and AP credit.
+- **Role-based access:** separate screens for students, counselors and admins.
+
+| Semester planner | Course catalog |
+| --- | --- |
+| ![Semester planner showing an unmet prerequisite](docs/screenshots/semester-planner.png) | ![Course catalog search results](docs/screenshots/course-catalog.png) |
+
+## My contributions
+
+**Ayush Regmi, frontend engineering and API integration**
+
+- Built the interactive prerequisite graph with React Flow and Dagre, including nested AND/OR groups.
+- Wrote the eligibility check that evaluates those requirements against grades, retakes, in-progress courses and transfer credit.
+- Built the login, role-based pages, course catalog and academic record.
+- Connected the frontend to the REST API for authentication, courses, prerequisite graphs, student records and terms.
+- Built the planner interface, and collaborated with Isaam Sayed, who connected it to the backend's plan generator.
+- Set up the Vite proxy and Vercel rewrites used for API requests.
+- Added the backend-free demo mode and small-screen layout in this fork.
+
+## Technology
+
+React, React Router, Vite, React Flow (`@xyflow/react`), Dagre, a REST API, and Vercel.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["React pages"] --> API["API modules<br/>src/api"]
+    API --> Client["Request client<br/>client.js"]
+    Client -->|Signed in| Proxy["Vite proxy or<br/>Vercel rewrites"]
+    Proxy --> Backend["FastAPI backend"]
+    Backend --> DB[("Supabase<br/>PostgreSQL")]
+    Client -->|Demo mode| Demo["Local sample data<br/>src/demo"]
 ```
 
-**2. Set up and start the frontend**
+Three teams built the full system: one the course database, one the [backend API](https://github.com/ddreyer1/course-prereq-team3), and ours the frontend in this repository.
+
+## Engineering challenges
+
+**Drawing nested requirements.** The API returns a graph in which AND/OR groups are nodes alongside courses. [`buildPrereqGraph.js`](src/graph/buildPrereqGraph.js) converts it to React Flow's format and uses Dagre to lay it out from left to right, so shared prerequisites appear once.
+
+**Explaining eligibility.** A yes or no isn't enough. [`prereqCheck.js`](src/lib/prereqCheck.js) walks the AND/OR groups recursively and collects a reason for each unmet requirement, taking into account minimum grades, best attempt on retakes, concurrent enrollment, transfer credit and courses that can't be taken after another.
+
+**Working without CORS.** The backend doesn't send CORS headers. Requests go to the app's own origin, then Vite (in development) or Vercel (in production) forwards them.
+
+**A demo that doesn't depend on the backend.** Every request passes through [`client.js`](src/api/client.js), so demo mode answers them there from local data. The pages, graph and eligibility check run the same code either way.
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org/) 20.19+ or 22.12+.
 
 ```bash
+git clone https://github.com/ayush-regmi/academic-course-planner.git
+cd academic-course-planner
 npm install
-cp .env.example .env
 npm run dev
 ```
 
-Open the localhost URL displayed in your terminal (usually `http://localhost:5173`). Leave `VITE_API_URL` empty. The browser calls Team B's paths (`/courses`, `/prereq-graph`, `/users`, `/historys`, `/auth`, `/terms` and `/plans`) on this app, and Vite forwards them to Team B. Their API does not send CORS headers, so do not point `VITE_API_URL` at their host.
+Open the address shown in the terminal and choose **Try demo**.
 
-Deploy the frontend only. `vercel.json` rewrites the same paths to Team B, then falls back to `index.html` for the app routes. Do not set `VITE_API_URL` in the Vercel project.
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Build for production |
+| `npm run lint` | Check code quality |
 
-## Login and roles
+Leave `VITE_API_URL` unset. To use a different backend in development, set `API_PROXY_TARGET` as shown in [`.env.example`](.env.example).
 
-Sign in with one of Team A's demo accounts (student, counselor or admin). Login goes through Team B's `POST /auth/login`, which checks the password with Supabase Auth. Ask Team A for the demo account passwords; do not write them in this repo. The app keeps only who is signed in (until the tab closes); the token Team B returns is not used, because their other endpoints don't check it.
+## Limitations
 
-Each role sees only its own screens, following Team A's permission matrix (`src/auth/permissions.js`).
+- This is a course prototype, not an official JHU or UMBC advising tool.
+- Signing in with an account needs the backend team's hosted API, which may go offline. The demo doesn't.
+- The demo has 149 of the catalog's roughly 2,300 courses, mostly computer science. Demo plans last until the browser tab closes.
+- A plan covers one term, and course offerings aren't checked.
+- Editing student records isn't implemented. Those buttons are marked "Coming soon".
 
-Plans are stored by Team B's `/plans`. A plan is one term of courses. "Generate & save" sends `{ student_id, term_id, course_ids }` to Team B's plan generator, which checks prerequisites and offerings and may swap a course the student can't take yet for one of its prerequisites; the planner lists any swaps. Saved plans lists the student's plans as "Plan 1", "Plan 2", … (Team B's plans have no name). Edit actions for admins and counselors show as "Coming soon" until Team B adds write endpoints.
+## Contributors
 
-## Other Commands
-
-```bash
-npm run build    # Build for production
-npm run lint     # Check code quality
-```
-
-## Team Collaboration
-
-Before starting work:
-
-```bash
-git checkout main
-git pull origin main
-git checkout -b feature/your-feature-name
-```
-
-After making changes:
-
-```bash
-git add .
-git commit -m "Describe your changes"
-git push -u origin feature/your-feature-name
-```
-
-Create a **Pull Request** on GitHub for review before merging into `main`.
-
-## Notes
-
-- Run `npm install` after pulling changes that update dependencies.
-- Never commit passwords, Supabase secret keys, or `.env` files containing credentials.
-- Coordinate API and database integration with Teams A and B.
+Frontend team: Ayush Regmi, Isaam Sayed and Kanishk Srivastava. The course database and backend were built by our partner teams in CMSC 447.
